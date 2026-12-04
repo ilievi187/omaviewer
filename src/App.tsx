@@ -51,6 +51,7 @@ import {
   type PageAnnotation,
   type PageOp,
 } from "./lib/pdfOps";
+import { resolvePageNavAction } from "./lib/pageNavigation";
 import { PdfPageView, type EditorTool } from "./components/PdfPageView";
 import { ThumbnailSidebar } from "./components/ThumbnailSidebar";
 import { SignatureModal } from "./components/SignatureModal";
@@ -399,10 +400,17 @@ export default function App() {
           e.preventDefault();
           setHistoryIdx((i) => Math.max(0, i - 1));
         }
-      } else if (e.key === "ArrowRight" && document.activeElement?.tagName !== "INPUT") {
-        setCurrentPage((p) => Math.min(numPages || 1, p + 1));
-      } else if (e.key === "ArrowLeft" && document.activeElement?.tagName !== "INPUT") {
-        setCurrentPage((p) => Math.max(1, p - 1));
+      } else {
+        const action = resolvePageNavAction(
+          e.key,
+          sigModalOpen || toolsModalOpen,
+          document.activeElement
+        );
+        if (action === "next") {
+          setCurrentPage((p) => Math.min(numPages || 1, p + 1));
+        } else if (action === "prev") {
+          setCurrentPage((p) => Math.max(1, p - 1));
+        }
       }
     };
     window.addEventListener("keydown", onKey);
